@@ -79,6 +79,17 @@ Modell ist **nicht validiert**. Sechstes Stück der Reihe zum Containerterminal,
 """ % (STUECK_1, STUECK_2, STUECK_3, STUECK_4, STUECK_5)
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/lager-gedaechtnis-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Containerlager besteht aus **Stapeln**. Wer einen Container will, der unten liegt, muss erst alle darüber **umstapeln**: Der Kran nimmt sie nacheinander ab, setzt sie auf andere Stapel und fährt zurück. Diese Kranzeit fehlt dem Schiff. Die Demo fragt, was ein volles Lager den **Ladeumschlag** kostet, ob das Ausladen (Löschen) es spürt und was es dem nächsten Schiff nützt, wenn das erste die Container **flach** eingelagert hat. Der Anfangsbestand ist gezogen, der Container jedes Ladeauftrags wird zufällig gewählt, und alle Anlagenwerte sind angenommen. Die Ergebnisse zeigen, wie sich dieses Modell verhält, nicht was ein echtes Terminal leistet.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/lager-gedaechtnis-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert die Anlage", expanded=True):
     st.markdown(
         """
@@ -411,7 +422,28 @@ st.markdown(_tabelle(["Erwartung", "Messung", "Aussage"], [[erw, bef, k] for k, 
 
 st.markdown("---")
 
-with st.expander("📐 Modellbeschreibung (Skizze)"):
+with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/lager-gedaechtnis-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind ein Lager aus Stapeln mit einem Anfangsfüllgrad und ein Schiff, das geladen oder ausgeladen wird. Gesucht ist, wie viel Umschlag das Lager gegenüber dem Lauf ohne Lager kostet und woran es liegt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $\varphi_0$ | Anfangsfüllgrad: Anteil der belegten Plätze zu Beginn |
+| $U$, $U_0$ | Umschlag je Brückenstunde mit Lager bzw. im Kern ohne Lager |
+| $V$ | Verlust gegen den Kern, in Prozent |
+| $T_b$ | Zeitpunkt, zu dem Brücke $b$ ihren 500. Container fertig hat |
+| $h$, $l$, $m$ | Höhe des Stapels, Lage des gesuchten Containers und Zahl der Container darüber ($m = h - l$) |
+| $q$, $z$ | Quellstapel und Zielstapel einer Umstapelung |
+| $f$, $g$ | Fahrzeit und Greifzeit des Krans |
+| $d$ | Dauer einer Umstapelung |
+| $E$, $h_i$ | erwartete Umstapelungen je Auftrag und Höhe des Stapels $i$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/lager-gedaechtnis-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 Dies ist eine Skizze; sie nennt die wesentlichen Werte, nicht jede Ablaufregel. Zeit läuft ereignisgesteuert in ganzen Millisekunden. Die Seeseite (Anlage, Fahrzeiten, Brücke,
