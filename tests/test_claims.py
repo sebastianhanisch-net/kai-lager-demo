@@ -268,8 +268,8 @@ def test_f4_loeschen(d, text, seite):
     assert bis([m(d, "loeschen", e, "kern") for e in EINST]) == "29,8 bis 39,6"
     assert [pm(x) for x in je[("ATT", 3)]] == ["−0,2", "+1,2", "+2,1"]
     da(text, "in 5 von 6 Einstellungen bei jedem φ0 (0,3, 0,5, 0,7) um weniger als 2 % vom Kern ab (insgesamt −0,5 bis +2,1 %); Ausnahme: ATT mit 3 Fahrzeugen je Brücke bei φ0 0,7 mit +2,1 %",
-       "Kern des Löschens: 29,8 bis 39,6 Container je Brückenstunde")
-    da(seite, "in 5 von 6 Einstellungen bei jedem φ0 um weniger als 2 % vom Kern ab (insgesamt −0,5 bis +2,1 %). Ausnahme: ATT mit 3 Fahrzeugen je Brücke bei φ0 0,7: +2,1 %")
+       "Kern des Löschens: 29,8 bis 39,6 Container je Brückenstunde", "„Wenig“ heißt hier: unter 2 % (Mittel gegen Mittel); das sagt nicht, dass die Abweichung null ist.")
+    da(seite, "in 5 von 6 Einstellungen bei jedem φ0 um weniger als 2 % vom Kern ab (insgesamt −0,5 bis +2,1 %). Ausnahme: ATT mit 3 Fahrzeugen je Brücke bei φ0 0,7: +2,1 %", "„Wenig“ heißt hier: unter 2 % (Mittel gegen Mittel); das sagt nicht, dass die Abweichung null ist.")
 
 
 def test_f4_deckeneffekt_kern_nahe_an_der_brueckengrenze(d, text, seite):
@@ -278,13 +278,15 @@ def test_f4_deckeneffekt_kern_nahe_an_der_brueckengrenze(d, text, seite):
     name = {("RAHMEN", 6): "Rahmen mit 6", ("STRADDLE", 6): "Straddle mit 6", ("RAHMEN", 3): "Rahmen mit 3", ("STRADDLE", 3): "Straddle mit 3", ("ATT", 6): "ATT mit 6", ("ATT", 3): "ATT mit 3"}
     assert {e: k(x, 2) for e, x in anteil.items()} == {("RAHMEN", 3): "95,45", ("RAHMEN", 6): "99,70", ("ATT", 3): "75,16", ("ATT", 6): "92,52", ("STRADDLE", 3): "97,84", ("STRADDLE", 6): "99,96"}
     assert sum(x >= 95 for x in anteil.values()) == 4
-    abw07, wachsen = {}, 0
+    abw07, wachsen, klein = {}, 0, set()
     for e in EINST:
         u0 = m(d, "loeschen", e, "kern")
         abw = [100 * (m(d, "loeschen", e, "Z" + p(phi)) / u0 - 1) for phi in (0.3, 0.5, 0.7)]
         abw07[e] = abw[-1]
+        if max(abs(x) for x in abw) < 0.2:
+            klein.add(e)
         wachsen += abw[0] < abw[1] < abw[2]
-    assert wachsen == 6
+    assert wachsen == 6 and klein == {("RAHMEN", 6), ("STRADDLE", 6)}
     assert sorted(EINST, key=lambda e: -anteil[e]) == sorted(EINST, key=lambda e: abw07[e])
     # die beiden Einstellungen, in denen „flach“ höchstens 1 Pp kostet (F5b), sind die beiden mit dem größten Anteil des Kerns an der Brückengrenze
     ok5b = set()
@@ -297,7 +299,7 @@ def test_f4_deckeneffekt_kern_nahe_an_der_brueckengrenze(d, text, seite):
     liste = "; ".join("%s Fahrzeugen je Brücke: %s %%" % (name[e], k(anteil[e], 2)) for e in sorted(EINST, key=lambda e: -anteil[e]))
     teile = ("Der Kern des Löschens liegt in 4 von 6 Einstellungen bei mindestens 95 % der Brückengrenze 39,6 (", "): Dort lässt die Grenze dem Lager wenig Spielraum (Deutung, nicht isoliert).",
              "Bei φ0 0,7 ist die Abweichung umso größer, je weiter der Kern von der Grenze entfernt liegt (die Rangfolge der sechs Einstellungen nach dem Abstand zur Grenze und nach der Abweichung ist gleich).",
-             "Die Abweichung wächst in 6 von 6 Einstellungen mit φ0 (ATT mit 3 Fahrzeugen je Brücke: −0,2 / +1,2 / +2,1 % bei φ0 0,3 / 0,5 / 0,7).")
+             "Die Abweichung wächst in 6 von 6 Einstellungen mit φ0 (ATT mit 3 Fahrzeugen je Brücke: −0,2 / +1,2 / +2,1 % bei φ0 0,3 / 0,5 / 0,7).", "Deutlich ist das nur in 4 von 6 Einstellungen: Bei Rahmen und Straddle mit 6 Fahrzeugen je Brücke bleibt sie unter 0,2 % und liegt im Rauschen (Standardfehler 0,15 bis 0,18 %).")
     for quelle in (text, seite):
         da(quelle, *teile)
         for e in EINST:
@@ -338,15 +340,15 @@ def test_empfindlichkeit(d, text, seite):
             std, neu = zeile(d, "laden", e, "L" + p(phi)), zeile(d, "laden", e, "%s_%s" % (emp, p(phi)))
             diff = [b - a for a, b in zip(std, neu, strict=True)]
             zeilen[(emp, phi)] = (mittel(diff), 100 * mittel(diff) / mittel(std))
-    assert k(max(abs(zeilen[("E1", x)][1]) for x in (0.5, 0.7))) == "0,7" and bis([zeilen[("E1", x)][0] for x in (0.5, 0.7)], 2, pm) == "−0,15 bis −0,06"
+    assert k(max(abs(zeilen[("E1", x)][1]) for x in (0.5, 0.7)), 2) == "0,74" and bis([zeilen[("E1", x)][0] for x in (0.5, 0.7)], 2, pm) == "−0,15 bis −0,06"
     e23 = [zeilen[(a, x)] for a in ("E2", "E3") for x in (0.5, 0.7)]
     assert bis([x[1] for x in e23]) == "4,0 bis 7,9" and bis([x[0] for x in e23], 2) == "0,81 bis 1,69"
     assert bis([zeilen[(a, 0.5)][0] for a in ("E2", "E3")]) == "1,4 bis 1,7"
     kennz = "Nebenmessung, nicht in precomputed.json und nicht im Test"
-    da(text, "E1 (Umstapelziel zuerst nur dieselbe Bay) ändert den Umschlag um höchstens 0,7 %; das Standardziel liegt aber bei φ0 0,5 in rund 95 % und bei φ0 0,7 in rund 80 % der Umstapelungen schon in derselben Bay (" + kennz + ": Standardläufe, Rahmen, 6 Fahrzeuge je Brücke, Zufalls-Seeds 8000 bis 8004), E1 ist also ein schwacher Test auf das Umstapelziel",
+    da(text, "E1 (Umstapelziel zuerst nur dieselbe Bay) ändert den Umschlag um höchstens 0,74 %; das Standardziel liegt aber bei φ0 0,5 in rund 95 % und bei φ0 0,7 in rund 80 % der Umstapelungen schon in derselben Bay (" + kennz + ": Standardläufe, Rahmen, 6 Fahrzeuge je Brücke, Zufalls-Seeds 8000 bis 8004), E1 ist also ein schwacher Test auf das Umstapelziel",
        "bei φ0 0,5 und 0,7 um 4,0 bis 7,9 % (0,81 bis 1,69 Container je Brückenstunde); bei φ0 0,5 sind es 1,4 bis 1,7. E3 ändert zugleich die Zahl der Container: Bei φ0 0,5 liegen 3 600 statt 4 800 Container im Lager (φ0 bezieht sich auf die dann 7 200 Plätze)",
        "In einer Nebenmessung (nicht in precomputed.json und nicht im Test; Rahmen, 6 Fahrzeuge je Brücke, φ0 0,5, Zufalls-Seeds 8000 bis 8049) betrug der Verlust 25,7 % im Standard, 20,8 % bei E3 und 23,9 % bei E3 mit 4 800 Containern (φ0 2/3 bei 3 Lagen): Rund zwei Drittel des E3-Effekts (63 %) hängen demnach an der kleineren Containerzahl, nicht an der Lagengrenze (Deutung aus dieser Nebenmessung)")
-    da(seite, "ändert den Umschlag um höchstens 0,7 % (−0,15 bis −0,06 Container je Brückenstunde). Das Standardziel liegt aber schon bei φ0 0,5 in rund 95 % und bei φ0 0,7 in rund 80 % der Umstapelungen in derselben Bay (" + kennz + ": Standardläufe, Rahmen, 6 Fahrzeuge je Brücke, Zufalls-Seeds 8000 bis 8004)",
+    da(seite, "ändert den Umschlag um höchstens 0,74 % (−0,15 bis −0,06 Container je Brückenstunde). Das Standardziel liegt aber schon bei φ0 0,5 in rund 95 % und bei φ0 0,7 in rund 80 % der Umstapelungen in derselben Bay (" + kennz + ": Standardläufe, Rahmen, 6 Fahrzeuge je Brücke, Zufalls-Seeds 8000 bis 8004)",
        "um 4,0 bis 7,9 % (0,81 bis 1,69 Container je Brückenstunde; Rahmen, 6 Fahrzeuge je Brücke)", "Bei φ0 0,5 liegen 3 600 statt 4 800 Container im Lager",
        "betrug der Verlust 25,7 % im Standard, 20,8 % bei E3 und 23,9 % bei E3 mit 4 800 Containern")
     assert C.NEBEN_E1_GLEICHE_BAY == {0.5: 95, 0.7: 80} and C.NEBEN_E3 == {"standard": 25.7, "e3": 20.8, "gleich": 23.9, "anteil": 63}                # die Nebenmessungen stehen nur als Konstanten, nicht als Test

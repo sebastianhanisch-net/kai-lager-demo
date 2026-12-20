@@ -111,7 +111,7 @@ def test_annahmen():
            for e in ("E1", "E2", "E3") for phi in C.EMP_PHI}
     abw = {0.3: -15.8, 0.5: -5.9, 0.7: -3.4, 0.9: -2.3}
     art, text = u.verdict_annahmen(emp, abw)
-    assert art == "info" and "ändert den Umschlag um höchstens 0,3 %" in text and "bei φ0 0,5 und 0,7 um 10,0 bis 12,0 %" in text and "liegen im Mittel 2,3 bis 15,8 % unter dem exakten Wert" in text
+    assert art == "info" and "ändert den Umschlag um höchstens 0,30 %" in text and "bei φ0 0,5 und 0,7 um 10,0 bis 12,0 %" in text and "liegen im Mittel 2,3 bis 15,8 % unter dem exakten Wert" in text
 
 
 def test_alle():

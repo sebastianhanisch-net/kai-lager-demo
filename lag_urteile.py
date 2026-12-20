@@ -102,7 +102,7 @@ def f3(d) -> list:
 
 
 def f4(d) -> list:
-    """Das Löschen spürt das Lager kaum (zufällige Einlagerung): |U − U(Kern)| unter 2 % von U(Kern) bei jedem φ0 0,3 / 0,5 / 0,7, Mittel gegen Mittel. Je Einstellung."""
+    """Das Löschen spürt das Lager wenig (zufällige Einlagerung): |U − U(Kern)| unter 2 % von U(Kern) bei jedem φ0 0,3 / 0,5 / 0,7, Mittel gegen Mittel. Je Einstellung."""
     aus = []
     for e in EINST:
         u0 = m(zz(d, "loeschen", e, "kern"))
@@ -241,6 +241,10 @@ def satz_grenze_loeschen(r4: list) -> str:
     if len(wachsen) == len(r4):
         fern = nach_grenze[-1]
         text += " Die Abweichung wächst in %s Einstellungen mit φ0 (%s: %s %% bei φ0 %s)." % (n_von(len(r4), len(r4)), _e_lang(fern["e"]), " / ".join(ev.vorzeichen(a) for a in fern["abw"]), " / ".join(p(phi) for phi in C.PHI_LOESCHEN))
+        klein = [x for x in r4 if max(abs(a) for a in x["abw"]) < 0.2]
+        if {x["e"] for x in klein} == {("RAHMEN", 6), ("STRADDLE", 6)}:
+            text += (" Deutlich ist das nur in %s Einstellungen: Bei Rahmen und Straddle mit 6 Fahrzeugen je Brücke bleibt sie unter 0,2 %% und liegt im Rauschen (Standardfehler 0,15 bis 0,18 %%)."
+                     % n_von(len(r4) - len(klein), len(r4)))
     return text
 
 
@@ -299,6 +303,7 @@ def verdict_loeschen(r4: list):
             % (n_von(n), bis(alle, 1, mit_vorzeichen=True)))
     if ausnahmen:
         text += " Ausnahme: %s." % "; ".join("%s mit %d Fahrzeugen je Brücke bei φ0 %s: %s %%" % (C.BAUART_KURZ[e[0]], e[1], p(phi), ev.vorzeichen(a)) for e, a, phi in ausnahmen)
+    text += " „Wenig“ heißt hier: unter 2 % (Mittel gegen Mittel); das sagt nicht, dass die Abweichung null ist."
     text += satz_grenze_loeschen(r4)
     return ("success" if n >= MEHRHEIT_F1_F3_F4 else "info"), text
 
@@ -325,13 +330,13 @@ def verdict_annahmen(emp: dict, abw: dict):
             "(%s bis %s Container je Brückenstunde; Rahmen, 6 Fahrzeuge je Brücke): Die Größe des Verlusts hängt an der Annahme „zufällig aufgebaut, bis zu 4 Lagen“. "
             "E3 ändert dabei zugleich die Zahl der Container: %s "
             "Die Umstapelungen je Auftrag liegen im Mittel %s bis %s %% unter dem exakten Wert aus dem Anfangszustand; naheliegende Deutung (nicht isoliert): Das Lager leert sich beim Laden."
-            % (K(max(abs(x["prozent"]) for x in e1)), bis([x["diff"] for x in e1], 2, mit_vorzeichen=True), p(0.5), C.NEBEN_E1_GLEICHE_BAY[0.5], p(0.7), C.NEBEN_E1_GLEICHE_BAY[0.7], NEBENMESSUNG,
+            % (K(max(abs(x["prozent"]) for x in e1), 2), bis([x["diff"] for x in e1], 2, mit_vorzeichen=True), p(0.5), C.NEBEN_E1_GLEICHE_BAY[0.5], p(0.7), C.NEBEN_E1_GLEICHE_BAY[0.7], NEBENMESSUNG,
                K(min(x["prozent"] for x in e23)), K(max(x["prozent"] for x in e23)), K(min(x["diff"] for x in e23), 2), K(max(x["diff"] for x in e23), 2), satz_e3(),
                K(min(-a for a in abw.values())), K(max(-a for a in abw.values()))))
     return "info", text
 
 
-AUSSAGE = {"F1": "Umstapeln kostet Ladeumschlag", "F2": "Der Verlust wächst mit dem Füllgrad", "F3": "Der Verlust kommt vom Umstapeln", "F4": "Das Löschen spürt das Lager kaum",
+AUSSAGE = {"F1": "Umstapeln kostet Ladeumschlag", "F2": "Der Verlust wächst mit dem Füllgrad", "F3": "Der Verlust kommt vom Umstapeln", "F4": "Das Löschen spürt das Lager wenig",
            "F5a": "Flach einlagern hilft dem Folgeschiff", "F5b": "Flach einlagern ist fast umsonst", "F6": "Kein Stillstand, kein Überlauf"}
 
 
@@ -356,7 +361,7 @@ def verfehlt(d) -> list:
     abw03, abw05 = abweichung_exakt(d, 0.3), abweichung_exakt(d, 0.5)
     ausl = auslastung(d)
     return [
-        ("F4", "Das Löschen spürt das Lager kaum: Bei zufälliger Einlagerung weicht der Umschlag bei jedem φ0 (0,3, 0,5, 0,7) um weniger als 2 % vom Kern ab, in mindestens 5 von 6 Einstellungen (durfte ausbleiben).",
+        ("F4", "Das Löschen spürt das Lager wenig: Bei zufälliger Einlagerung weicht der Umschlag bei jedem φ0 (0,3, 0,5, 0,7) um weniger als 2 % vom Kern ab, in mindestens 5 von 6 Einstellungen (durfte ausbleiben).",
          "In %s Einstellungen erfüllt, das genügte nach der Schwelle (F4 gilt als erfüllt); ausgenommen %s." % (n_von(n4), "; ".join("%s mit %d Fahrzeugen je Brücke bei φ0 %s mit %s %%" % (C.BAUART_KURZ[e[0]], e[1], p(phi), ev.vorzeichen(a, 2)) for e, a, phi in ausnahmen))),
         ("F5(b)", "Flach einlagern ist fast umsonst: Beim Löschen kostet „flach“ gegen „zufällig“ bei φ0 0,5 höchstens 1 Pp Umschlag, in mindestens 4 von 6 Einstellungen (durfte ausbleiben).",
          "Nur in %s Einstellungen erfüllt; die Kosten liegen bei %s Pp (Rahmen und Straddle mit 6 Fahrzeugen: %s Pp, die übrigen vier Einstellungen: %s Pp).%s"
@@ -468,7 +473,7 @@ def grenzen(d) -> list:
          "Nur „dieselbe Bay“ (E1) ist gemessen und ändert den Umschlag um höchstens %s %%; das Standardziel liegt aber schon bei φ0 %s in rund %d %% der Umstapelungen in derselben Bay (%s), E1 ist also ein schwacher Test auf das Umstapelziel. "
          "Ein flach aufgebauter Anfangsbestand (E2) und höchstens 3 Lagen (E3) holen bei φ0 %s %s bis %s Container je Brückenstunde zurück (Rahmen, %d Fahrzeuge je Brücke); "
          "E3 ändert dabei zugleich die Zahl der Container (%s statt %s bei φ0 %s)."
-         % (K(e1), p(0.5), C.NEBEN_E1_GLEICHE_BAY[0.5], NEBENMESSUNG, p(0.5), K(min(e23)), K(max(e23)), C.EMP_FLOTTE, ev.tausend(containerzahl(3)), ev.tausend(containerzahl(C.N_LAGE)), p(0.5))),
+         % (K(e1, 2), p(0.5), C.NEBEN_E1_GLEICHE_BAY[0.5], NEBENMESSUNG, p(0.5), K(min(e23)), K(max(e23)), C.EMP_FLOTTE, ev.tausend(containerzahl(3)), ev.tausend(containerzahl(C.N_LAGE)), p(0.5))),
         ("**Die Auslastung des Krans** liegt weit unter dem Überschlag",
          "Gemessen sind %s bis %s %% (Mittel der sechs Einstellungen; je Einstellung und Füllgrad %s bis %s %%), der Überschlag nahm %d bis %d %% an (aus der Vormessung übernommen, hier nicht nachgerechnet). "
          "Das ist nicht validiert; die Ursache der Lücke ist nicht geprüft."
