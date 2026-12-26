@@ -1,6 +1,6 @@
 # Das Gedächtnis des Lagers: Was kostet ein volles Lager? – Streamlit-Demo
 
-**Stand:** Die Demo ist lokal gebaut; das Repository `github.com/sebastianhanisch-net/kai-lager-demo` ist noch nicht angelegt, und die App ist noch nicht deployt (daher kein Link auf eine Live-Demo).
+**[→ Demo live ausprobieren](https://sebastianhanisch-kai-lager-demo.streamlit.app/)**
 
 Sechstes Stück der Reihe zum Containerterminal, nach [Wie viele Fahrzeuge braucht eine Brücke?](https://sebastianhanisch-kai-entkopplung-demo.streamlit.app/),
 [Zählen oder rechnen](https://sebastianhanisch-kai-zuteilung-demo.streamlit.app/), [Vorab auslagern](https://sebastianhanisch-kai-vorab-demo.streamlit.app/),

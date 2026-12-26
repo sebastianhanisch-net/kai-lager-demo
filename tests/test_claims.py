@@ -420,10 +420,9 @@ def test_aussagen_ueber_den_kern_und_den_pruefer(text, seite):
     assert "unabhängigen Protokollprüfer" not in text and "bitgleich dem der ersten Stücke" not in text
 
 
-def test_readme_nennt_das_repository_ohne_link_und_ohne_live_adresse(text):
-    da(text, "`github.com/sebastianhanisch-net/kai-lager-demo` ist noch nicht angelegt")
-    assert "](https://github.com/sebastianhanisch-net/kai-lager-demo" not in text and "https://github.com/sebastianhanisch-net/kai-lager-demo" not in text
-    assert "sebastianhanisch-kai-lager-demo.streamlit.app" not in text and "Live ausprobieren" not in text
+def test_readme_nennt_die_live_adresse(text):
+    da(text, "[→ Demo live ausprobieren](https://sebastianhanisch-kai-lager-demo.streamlit.app/)")
+    assert "noch nicht angelegt" not in text and "noch nicht deployt" not in text
     for nr, name in enumerate(("entkopplung", "zuteilung", "vorab", "ladefolge", "schiff-lkw"), 1):
         assert "https://sebastianhanisch-kai-%s-demo.streamlit.app/" % name in text, name
 
